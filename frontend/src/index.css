@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body {
+    font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    background-color: #020a02;
+    color: #00ff41;
+    min-height: 100vh;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font-family: inherit;
+  }
+}
+
+/* Subtle CRT scanline overlay */
+.scanline-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 255, 65, 0.025) 0px,
+    rgba(0, 255, 65, 0.025) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* Terminal card with 1px green border and soft neon glow */
+.terminal-card {
+  background-color: rgba(0, 12, 2, 0.9);
+  border: 1px solid rgba(0, 255, 65, 0.55);
+  box-shadow: 0 0 10px rgba(0, 255, 65, 0.4);
+}
+
+.terminal-card-dim {
+  background-color: rgba(0, 10, 2, 0.85);
+  border: 1px solid #0b9a2b;
+  box-shadow: 0 0 8px rgba(0, 255, 65, 0.22);
+}
+
+/* Terminal inputs */
+.terminal-input {
+  background-color: #000000;
+  border: 1px solid #0b9a2b;
+  color: #00ff41;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.terminal-input:focus {
+  border-color: #00ff41;
+  box-shadow: 0 0 8px rgba(0, 255, 65, 0.35);
+}
+
+.terminal-input::placeholder {
+  color: #0b9a2b;
+}
+
+/* Blinking cursor */
+@keyframes blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.cursor-blink {
+  display: inline-block;
+  width: 0.6ch;
+  height: 1.05em;
+  vertical-align: text-bottom;
+  background-color: #00ff41;
+  animation: blink 1s step-end infinite;
+}
+
+/* Typing animation for headings */
+@keyframes typing {
+  from {
+    max-width: 0;
+  }
+  to {
+    max-width: 100%;
+  }
+}
+
+.typing-heading {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  animation: typing 0.9s steps(30, end) forwards;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #020a02;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #0b9a2b;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #00ff41;
+}

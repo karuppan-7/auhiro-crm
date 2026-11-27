@@ -1,0 +1,86 @@
+{
+  "info": {
+    "name": "AUHIRO Motors CRM - Meta Webhook & API Simulation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Simulate Meta Lead Ads (Facebook/Instagram) and Click-to-WhatsApp webhooks locally before Meta App Review."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "verifyToken", "value": "auhiro_meta_verify_token" },
+    { "key": "appSecret", "value": "your_meta_app_secret" }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "2. Meta Webhook Verification (GET)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/webhook/meta?hub.mode=subscribe&hub.verify_token={{verifyToken}}&hub.challenge=987654321"
+      }
+    },
+    {
+      "name": "3. Simulate WhatsApp Incoming Message (POST)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "const crypto = require('crypto-js');",
+              "const secret = pm.collectionVariables.get('appSecret');",
+              "const body = pm.request.body.raw;",
+              "const sig = 'sha256=' + crypto.HmacSHA256(body, secret).toString();",
+              "pm.request.headers.upsert({ key: 'X-Hub-Signature-256', value: sig });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"object\": \"whatsapp_business_account\",\n  \"entry\": [\n    {\n      \"id\": \"WHATSAPP_BUSINESS_ACCOUNT_ID\",\n      \"changes\": [\n        {\n          \"field\": \"messages\",\n          \"value\": {\n            \"messaging_product\": \"whatsapp\",\n            \"contacts\": [\n              {\n                \"profile\": { \"name\": \"Arjun Test WhatsApp\" },\n                \"wa_id\": \"919800011223\"\n              }\n            ],\n            \"messages\": [\n              {\n                \"from\": \"919800011223\",\n                \"id\": \"wamid.HBgMOTE5ODAwMDExMjIzFQIAERgSNjQ0RkZBRjA\",\n                \"timestamp\": \"1732680000\",\n                \"type\": \"text\",\n                \"text\": { \"body\": \"Hi AUHIRO Motors, interested in X7 Turbo on-road price\" },\n                \"referral\": {\n                  \"source_url\": \"https://fb.me/123456\",\n                  \"source_id\": \"AD_ID_9988\",\n                  \"headline\": \"AUHIRO X7 Click-to-WhatsApp\"\n                }\n              }\n            ]\n          }\n        }\n      ]\n    }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/webhook/meta"
+      }
+    },
+    {
+      "name": "4. Simulate Facebook/Instagram Leadgen Event (POST)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "const crypto = require('crypto-js');",
+              "const secret = pm.collectionVariables.get('appSecret');",
+              "const body = pm.request.body.raw;",
+              "const sig = 'sha256=' + crypto.HmacSHA256(body, secret).toString();",
+              "pm.request.headers.upsert({ key: 'X-Hub-Signature-256', value: sig });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"object\": \"page\",\n  \"entry\": [\n    {\n      \"id\": \"PAGE_ID\",\n      \"time\": 1732680000,\n      \"changes\": [\n        {\n          \"field\": \"leadgen\",\n          \"value\": {\n            \"leadgen_id\": \"444455556666\",\n            \"page_id\": \"PAGE_ID\",\n            \"form_id\": \"FORM_ID_123\",\n            \"adgroup_id\": \"ADSET_ID\",\n            \"ad_id\": \"AD_ID\",\n            \"created_time\": 1732680000\n          }\n        }\n      ]\n    }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/webhook/meta"
+      }
+    }
+  ]
+}
